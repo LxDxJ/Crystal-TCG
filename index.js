@@ -1,6 +1,6 @@
-import http from 'node:http';
-import {readFile} from 'node:fs/promises';
+import http from 'node:http';import {readFile,stat} from 'node:fs/promises';import path from 'node:path';import {fileURLToPath} from 'node:url';import {spawnSync} from 'node:child_process';
+const root=path.dirname(fileURLToPath(import.meta.url)),dist=path.join(root,'dist');
+const build=spawnSync('npm',['run','build'],{cwd:root,stdio:'inherit'});if(build.status!==0){console.error('Build failed',build.error??build.status);process.exit(1)}
+const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json'};
 const port=Number(process.env.PORT||process.env.SERVER_PORT||8080);
-const server=http.createServer(async(req,res)=>{try{if(req.url==='/health'){res.writeHead(200,{'Content-Type':'application/json'});res.end('{"ok":true}');return}const html=await readFile(new URL('./preview.html',import.meta.url));res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});res.end(html)}catch(e){console.error(e);res.writeHead(500);res.end('Preview unavailable')}});
-server.on('error',e=>{console.error('Listen failed',e);process.exit(1)});
-server.listen(port,'0.0.0.0',()=>console.log('Crystal TCG listening on port '+port));
+http.createServer(async(req,res)=>{try{if(req.url==='/health'){res.writeHead(200,{'Content-Type':'application/json'});res.end('{"ok":true}');return}let file=path.resolve(dist,'.'+decodeURIComponent(new URL(req.url,'http://localhost').pathname));if(file!==dist&&!file.startsWith(dist+path.sep)){res.writeHead(403);res.end();return}try{if(!(await stat(file)).isFile())file=path.join(dist,'index.html')}catch{file=path.join(dist,'index.html')}res.writeHead(200,{'Content-Type':mime[path.extname(file)]||'application/octet-stream'});res.end(await readFile(file))}catch(e){console.error(e);res.end('Server error')}}).listen(port,'0.0.0.0',()=>console.log('Crystal TCG listening on port '+port));
