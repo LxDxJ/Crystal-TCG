@@ -1,0 +1,5 @@
+import {describe,it,expect} from 'vitest';
+import {damage,validateDeck,canAct,crystalPath,type Player,type Character} from './engine';
+const c:Character={id:'a',name:'Aurelia',kind:'character',hp:800,atk:180,def:120,rows:[0],elements:['Light','Metal']};
+const player=():Player=>({crystal:5000,board:Array(12).fill(null),hand:[],deck:[],graveyard:[],summons:0});
+describe('core rules',()=>{it('allows zero damage',()=>expect(damage(100,1,1,200)).toBe(0));it('applies elements before defense',()=>expect(damage(200,1,2,250)).toBe(150));it('rejects duplicate characters',()=>expect(validateDeck(Array(50).fill(c))).toBe(false));it('allows duplicate spells',()=>expect(validateDeck(Array(50).fill({id:'s',name:'Spell',kind:'spell'}))).toBe(true));it('enforces summon sickness',()=>expect(canAct({card:c,hp:800,summonedTurn:1,actedTurn:-1},1)).toBe(false));it('checks central lanes and blockers',()=>{const p=player();expect(crystalPath(p,0)).toBe(false);expect(crystalPath(p,1)).toBe(true);p.board[5]={card:c,hp:800,summonedTurn:1,actedTurn:-1};expect(crystalPath(p,1)).toBe(false);expect(crystalPath(p,1,false,true)).toBe(true)})});
