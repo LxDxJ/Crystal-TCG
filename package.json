@@ -1,12 +1,12 @@
 {
   "name": "crystal-tcg",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.3.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "test": "vitest run",
+    "test": "vitest run && node tests/studio-smoke.mjs",
     "start": "vite preview --host 0.0.0.0 --port 8080 --strictPort"
   },
   "dependencies": {
@@ -14,10 +14,10 @@
     "react-dom": "^19.0.0"
   },
   "devDependencies": {
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
     "typescript": "^5.7.0",
     "vite": "^6.0.0",
-    "vitest": "^3.0.0",
-    "@types/react": "^19.0.0",
-    "@types/react-dom": "^19.0.0"
+    "vitest": "^3.0.0"
   }
 }
